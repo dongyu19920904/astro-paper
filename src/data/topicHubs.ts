@@ -1,4 +1,5 @@
 import { LONGEVITY_GUIDE } from "./longevityGuide.ts";
+import { RESET_RADAR, SUPPLY_RADAR } from "./navProjects.ts";
 
 export const TOPIC_HUBS = [
   {
@@ -52,7 +53,8 @@ export const TOPIC_HUBS = [
     ],
     links: [
       { label: "AI 账号小店", href: "https://www.aivora.cn/" },
-      { label: "货源与商家经营", href: "https://supply.aivora.cn/" },
+      { label: SUPPLY_RADAR.title, href: SUPPLY_RADAR.url },
+      { label: RESET_RADAR.title, href: RESET_RADAR.url },
       { label: "AI 日报", href: "https://news.aivora.cn" },
     ],
   },

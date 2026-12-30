@@ -9,13 +9,13 @@
 import Layout from "@/layouts/Layout.astro";
 import Header from "@/components/Header.astro";
 import Footer from "@/components/Footer.astro";
-import { PRIMARY_PROJECTS, SECONDARY_PROJECTS } from "@/data/navProjects";
+import { PROJECTS } from "@/data/navProjects";
 import { SITE } from "@/config";
 ---
 
 <Layout
-  title={`项目 | ${SITE.title}`}
-  description="yuyu 正在维护的 AI 日报、BioAI 生命延续学、个人工具和项目导航。"
+  title={`AI 项目导航：日报、生命延续学与实用工具 | ${SITE.title}`}
+  description="浏览 yuyu 的 AI 日报和生命延续学项目，查看爱窝啦额度重置雷达的 Codex 记录，或用货源雷达比较公开报价与库存变化。"
   pageType="collection"
   canonicalURL={new URL("/projects/", SITE.website).href}
   breadcrumbs={[
@@ -35,7 +35,7 @@ import { SITE } from "@/config";
     <section class="pt-8 pb-6">
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
         {
-          PRIMARY_PROJECTS.map(project => (
+          PROJECTS.map(project => (
             <a
               href={project.url}
               class="group flex flex-col gap-2 rounded-xl border border-border bg-background/70 p-5 transition-all hover:border-accent hover:shadow-lg"
@@ -82,41 +82,6 @@ import { SITE } from "@/config";
         }
       </div>
     </section>
-
-    {
-      SECONDARY_PROJECTS.length > 0 && (
-        <details
-          class="my-6 border-y border-border py-2"
-          data-secondary-projects
-        >
-          <summary class="min-h-11 cursor-pointer py-3 text-sm text-foreground/75">
-            其他工具 · 面向商家
-          </summary>
-          <ul class="space-y-4 py-3">
-            {SECONDARY_PROJECTS.map(project => (
-              <li>
-                <a
-                  href={project.url}
-                  class="inline-flex min-h-11 items-center gap-2 text-sm underline underline-offset-4 hover:text-accent"
-                  target={project.url.startsWith("http") ? "_blank" : undefined}
-                  rel={
-                    project.url.startsWith("http")
-                      ? "noopener noreferrer"
-                      : undefined
-                  }
-                >
-                  {project.title}
-                  <span aria-hidden="true">↗</span>
-                </a>
-                <p class="mt-1 text-sm leading-7 text-foreground/75">
-                  {project.desc}
-                </p>
-              </li>
-            ))}
-          </ul>
-        </details>
-      )
-    }
 
     <section class="py-8 text-center">
       <p class="text-foreground/65">

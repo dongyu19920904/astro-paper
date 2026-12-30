@@ -4,7 +4,7 @@
  * 在这里维护首页和 /projects 页面的导航卡片数据
  *
  * 如何添加新项目：
- * 1. 在 NAV_PROJECTS 数组中添加一个新对象
+ * 1. 在 PROJECTS 数组中添加一个新对象
  * 2. 填写 title(标题)、desc(描述)、url(链接)、tag(标签)
  * 3. icon 可选，留空则使用默认图标
  *
@@ -27,7 +27,6 @@ export interface NavProject {
   status?: string;
   technologies?: string[];
   updatedAt?: string;
-  placement?: "secondary";
 }
 
 /** 首页导航区块 - 主要入口（显示在首页顶部） */
@@ -83,7 +82,26 @@ export const NAV_LINKS: NavProject[] = [
   },
 ];
 
-/** 项目列表 - 显示在 /projects 页面（与首页导航一致） */
+export const RESET_RADAR = {
+  title: "爱窝啦额度重置雷达",
+  desc: "查看 Codex 额度重置记录和日历，区分已公布的重置与预测信号。",
+  url: "https://resets.aivora.cn/",
+  tag: "额度追踪",
+  icon: "📅",
+};
+
+export const SUPPLY_RADAR = {
+  title: "爱窝啦货源雷达",
+  desc: "按商品比较公开报价，核对库存变化，查看商家经营日报。",
+  url: "https://supply.aivora.cn/",
+  tag: "卖家工具",
+  icon: "📦",
+  status: "持续更新",
+  technologies: ["Cloudflare Workers", "Next.js", "Supabase"],
+  updatedAt: "2026-09-01",
+};
+
+/** 所有项目使用同一个卡片列表，顺序即展示顺序。 */
 export const PROJECTS: NavProject[] = [
   {
     title: "多维衰老时钟地图",
@@ -101,17 +119,6 @@ export const PROJECTS: NavProject[] = [
     url: "https://aivora.cn",
     tag: "搞钱",
     icon: "🛒",
-  },
-  {
-    title: "AI 货源与商家经营",
-    desc: "面向 AI 账号卖家的货源雷达：按商品找货、比较公开报价、核验库存异动、计算利润，并查看实时货源生成的商家经营日报",
-    url: "https://supply.aivora.cn/",
-    tag: "卖家工具",
-    icon: "📦",
-    status: "持续更新",
-    technologies: ["Cloudflare Workers", "Next.js", "Supabase"],
-    updatedAt: "2026-09-01",
-    placement: "secondary",
   },
   {
     title: "AI 日报",
@@ -148,39 +155,61 @@ export const PROJECTS: NavProject[] = [
     tag: "导航",
     icon: "🧭",
   },
+  RESET_RADAR,
+  SUPPLY_RADAR,
 ];
 
-export const PRIMARY_PROJECTS = PROJECTS.filter(
-  project => project.placement !== "secondary"
-);
-export const SECONDARY_PROJECTS = PROJECTS.filter(
-  project => project.placement === "secondary"
-);
-
-/** Homepage showcases longevity experiments, not seller-facing sourcing tools. */
-export const HOME_PROJECTS = [
-  PROJECTS.find(project => project.url === "/projects/aging-clock-atlas/")!,
-  PROJECTS.find(
-    project =>
-      project.url === "https://dongyu19920904.github.io/Brain-Nutrient-Map-Web/"
-  )!,
-].map(project => ({
-  ...project,
+function featuredProject(
+  url: string,
   preview: {
-    src:
-      project.url === "/projects/aging-clock-atlas/"
-        ? "/images/projects/aging-clock-atlas-20261002.webp"
-        : "/images/projects/brain-nutrient-map-20261002.webp",
-    alt:
-      project.url === "/projects/aging-clock-atlas/"
-        ? "多维衰老时钟地图的公开研究工具界面"
-        : "脑健康成分地图的公开信息观察卡与工具界面",
-    capturedAt: "2026-10-02",
-    width: 1265,
-    height: 712,
+    src: string;
+    alt: string;
+    capturedAt: string;
+    width: number;
+    height: number;
   },
-  desc:
-    project.url === "/projects/aging-clock-atlas/"
-      ? "对比开源衰老时钟与数字生物标志物，核验输入、算法和许可证。"
-      : "整理食物来源与研究线索，生成可分享的脑健康信息观察卡。",
-}));
+  description?: string
+) {
+  const project = PROJECTS.find(item => item.url === url);
+  if (!project) throw new Error(`Missing project: ${url}`);
+  return { ...project, preview, desc: description ?? project.desc };
+}
+
+export const HOME_PROJECTS = [
+  featuredProject(
+    "/projects/aging-clock-atlas/",
+    {
+      src: "/images/projects/aging-clock-atlas-20261002.webp",
+      alt: "多维衰老时钟地图的公开研究工具界面",
+      capturedAt: "2026-10-02",
+      width: 1265,
+      height: 712,
+    },
+    "对比开源衰老时钟与数字生物标志物，核验输入、算法和许可证。"
+  ),
+  featuredProject(
+    "https://dongyu19920904.github.io/Brain-Nutrient-Map-Web/",
+    {
+      src: "/images/projects/brain-nutrient-map-20261002.webp",
+      alt: "脑健康成分地图的公开信息观察卡与工具界面",
+      capturedAt: "2026-10-02",
+      width: 1265,
+      height: 712,
+    },
+    "整理食物来源与研究线索，生成可分享的脑健康信息观察卡。"
+  ),
+  featuredProject(RESET_RADAR.url, {
+    src: "/images/projects/resets-radar-20261230.webp",
+    alt: "爱窝啦额度重置雷达的 Codex 公开记录与预测信号快照",
+    capturedAt: "2026-12-30",
+    width: 1280,
+    height: 720,
+  }),
+  featuredProject(SUPPLY_RADAR.url, {
+    src: "/images/projects/supply-radar-20261002.webp",
+    alt: "爱窝啦货源雷达的公开卖家找货与经营入口界面",
+    capturedAt: "2026-10-02",
+    width: 1271,
+    height: 715,
+  }),
+];

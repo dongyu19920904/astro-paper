@@ -4,13 +4,9 @@ import { existsSync, readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import ts from "typescript";
 
-import {
-  HOME_PROJECTS,
-  NAV_LINKS,
-  PROJECTS,
-  PRIMARY_PROJECTS,
-  SECONDARY_PROJECTS,
-} from "../src/data/navProjects.ts";
+import { HOME_PROJECTS, NAV_LINKS, PROJECTS } from "../src/data/navProjects.ts";
+import { GEO_PROFILE } from "../src/data/geoProfile.ts";
+import { getTopicHub } from "../src/data/topicHubs.ts";
 
 test("homepage keeps SEO, analytics and reveal behavior outside the redesign", () => {
   const page = readFileSync(
@@ -259,58 +255,39 @@ test("homepage previews are local real-project assets with stable dimensions", (
   }
 });
 
-test("homepage highlights two existing longevity experiments", () => {
-  assert.equal(HOME_PROJECTS.length, 2);
-  assert.equal(new Set(HOME_PROJECTS.map(project => project.url)).size, 2);
-  assert.ok(
-    HOME_PROJECTS.every(project =>
-      PROJECTS.some(item => item.url === project.url)
-    )
-  );
-  assert.ok(HOME_PROJECTS.every(project => project.desc.length < 60));
+test("homepage keeps the experiments first and shows both radars as complete cards", () => {
   assert.deepEqual(
     HOME_PROJECTS.map(project => project.title),
-    ["多维衰老时钟地图", "脑健康成分地图"]
+    ["多维衰老时钟地图", "脑健康成分地图", "爱窝啦额度重置雷达", "爱窝啦货源雷达"]
   );
-});
-
-test("supply remains accessible only as a secondary directory entry", () => {
-  const navigationEntry = NAV_LINKS.find(
-    item => item.url === "https://supply.aivora.cn/"
-  );
-  const projectEntry = PROJECTS.find(
-    item => item.url === "https://supply.aivora.cn/"
-  );
-
-  assert.equal(navigationEntry, undefined);
-  assert.equal(
-    PRIMARY_PROJECTS.some(item => item.url === "https://supply.aivora.cn/"),
-    false
-  );
-  assert.equal(
-    HOME_PROJECTS.some(item => item.url === "https://supply.aivora.cn/"),
-    false
-  );
-  assert.equal(SECONDARY_PROJECTS.length, 1);
-  assert.equal(SECONDARY_PROJECTS[0], projectEntry);
-  assert.match(projectEntry?.desc || "", /找货|货源/);
-  assert.match(projectEntry?.desc || "", /经营日报/);
-  assert.equal(
-    NAV_LINKS.filter(item => item.url === "https://supply.aivora.cn/").length,
-    0
-  );
+  assert.ok(HOME_PROJECTS.every(project => project.desc.length < 60));
+  const home = readFileSync(new URL("../src/pages/index.astro", import.meta.url), "utf8");
   const directory = readFileSync(
     new URL("../src/pages/projects/index.astro", import.meta.url),
     "utf8"
   );
-  assert.match(directory, /<details[^>]*data-secondary-projects/);
-  assert.doesNotMatch(directory, /<details[^>]*\bopen\b/);
-  assert.ok(directory.includes("PRIMARY_PROJECTS.map"));
-  assert.ok(directory.includes("SECONDARY_PROJECTS.map"));
-  assert.equal(
-    PROJECTS.filter(item => item.url === "https://supply.aivora.cn/").length,
-    1
-  );
+  assert.match(home, /HOME_PROJECTS\.map/);
+  assert.match(directory, /PROJECTS\.map/);
+  for (const template of [home, directory]) {
+    assert.doesNotMatch(template, /<details|data-secondary-projects|SECONDARY_PROJECTS/);
+    assert.equal(template.match(/href=\{project\.url\}/g)?.length, 1);
+  }
+});
+
+test("radars have unique direct destinations in navigation and matching metadata", () => {
+  const topic = getTopicHub("ai-account-business")!;
+  for (const url of ["https://supply.aivora.cn/", "https://resets.aivora.cn/"]) {
+    const item = PROJECTS.find(project => project.url === url)!;
+    assert.ok(item);
+    for(const list of [PROJECTS, HOME_PROJECTS, GEO_PROFILE.primaryPages]) {
+      const entries=list.filter(project => project.url === url);
+      assert.equal(entries.length, 1);
+      assert.equal(entries[0].title, item.title);
+    }
+    assert.equal(topic.links.filter(link => link.href === url).length, 1);
+  }
+  assert.match(PROJECTS.find(p => p.url === "https://supply.aivora.cn/")!.desc, /报价.*经营日报/);
+  assert.match(PROJECTS.find(p => p.url === "https://resets.aivora.cn/")!.desc, /Codex.*预测/);
 });
 
 test("navigation uses the local longevity topic hub instead of the broken host", () => {

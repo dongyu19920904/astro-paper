@@ -1,3 +1,5 @@
+import { RESET_RADAR, SUPPLY_RADAR } from "./navProjects.ts";
+
 export const GEO_PROFILE = {
   entityName: "yuyu",
   siteName: "yuyu 的个人主页",
@@ -13,6 +15,7 @@ export const GEO_PROFILE = {
     "BioAI 日报",
     "AI 日报",
     "AI 货源雷达",
+    "Codex 额度重置",
     "AI 账号商家经营",
     "AI 编程工具",
     "Cursor",
@@ -65,12 +68,11 @@ export const GEO_PROFILE = {
       url: "https://news.aivora.cn/",
       description: "AI 工具、模型、应用与行业动态的日报项目。",
     },
-    {
-      title: "AI 货源与商家经营",
-      url: "https://supply.aivora.cn/",
-      description:
-        "面向 AI 账号卖家的公开货源、价格库存异动、利润测算与经营日报项目。",
-    },
+    ...[RESET_RADAR, SUPPLY_RADAR].map(({ title, url, desc }) => ({
+      title,
+      url,
+      description: desc,
+    })),
     {
       title: "BioAI 生命科学日报",
       url: "https://news.aibioo.cn/",

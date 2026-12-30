@@ -162,6 +162,7 @@
 }
 
 .studio-project {
+  position: relative;
   display: grid;
   grid-template-columns: 7rem minmax(0, 1fr);
   align-items: center;
@@ -209,6 +210,13 @@
   min-height: 44px;
   width: fit-content;
   max-width: 100%;
+}
+
+/* One real link, with the same hit area for the thumbnail and title. */
+.studio-project h3 a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
 }
 
 .studio-project-content > p:last-child {
@@ -357,7 +365,7 @@
   transform: translateX(3px);
 }
 
-.studio-main a:not(.studio-preview):hover {
+.studio-main a:hover {
   text-decoration: underline;
   text-underline-offset: 0.25rem;
 }
@@ -439,6 +447,7 @@
     gap: var(--space-studio-md);
   }
   .studio-project {
+    grid-template-columns: min(30%, 7rem) minmax(0, 1fr);
     gap: var(--space-studio-sm);
     padding-bottom: var(--space-studio-md);
   }
